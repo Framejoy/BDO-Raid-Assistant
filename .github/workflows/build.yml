@@ -61,12 +61,18 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
-      - name: Create Valid App Icon
-        shell: pwsh
+      - name: Create Valid 512x512 App Icon
         run: |
-          New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
-          $b64 = "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AEBAx0x7W8wWQAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmUHAAAAWElEQVR42u3BAQ0AAADCoPdPbQ8HFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8G8G8AAB9k786wAAAABJRU5ErkJggg=="
-          [IO.File]::WriteAllBytes("src-tauri/icons/icon.png", [Convert]::FromBase64String($b64))
+          python3 -c '
+          import os, zlib, struct
+          os.makedirs("src-tauri/icons", exist_ok=True)
+          w, h = 512, 512
+          raw = b"".join(b"\x00" + b"\xf5\x9e\x0b\xff" * w for _ in range(h))
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          open("src-tauri/icons/icon.png", "wb").write(png)
+          '
 
       - name: Generate Tauri Icons
         run: npx tauri icon src-tauri/icons/icon.png
@@ -102,7 +108,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Build Web Assets & Wrap into Android APK
         run: |
