@@ -18,6 +18,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install frontend dependencies
         run: npm install
+      - name: Create Valid App Icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap(512, 512)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.Clear([System.Drawing.Color]::FromArgb(255, 245, 158, 11))
+          $bmp.Save("src-tauri/icons/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
       - name: Generate Tauri Icons
         run: npx tauri icon src-tauri/icons/icon.png
       - name: Build Tauri App & NSIS Installer
@@ -29,4 +37,3 @@ jobs:
           releaseName: "BDO Raid Assistant v0.1.0"
           releaseDraft: true
           includeUpdaterJson: false
-
