@@ -1,0 +1,44 @@
+﻿{
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devPath": "http://localhost:1420",
+    "distDir": "../dist"
+  },
+  "package": {
+    "productName": "BDO Raid Assistant",
+    "version": "0.1.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "shell": { "open": true },
+      "fs": { "all": true, "scope": ["$RESOURCE/*", "$EXE/*", "$APPDATA/*"] },
+      "http": { "all": true, "scope": ["https://**"] }
+    },
+    "bundle": {
+      "active": true,
+      "targets": ["nsis"],
+      "identifier": "com.framejoy.bdoraidassistant",
+      "resources": ["../data/*"],
+      "windows": {
+        "nsis": {
+          "displayLanguageSelector": true,
+          "languages": ["Russian", "English", "Korean", "German", "French", "Spanish"]
+        }
+      }
+    },
+    "systemTray": {
+      "iconPath": "icons/icon.png",
+      "iconAsTemplate": true
+    },
+    "windows": [
+      {
+        "title": "BDO Raid Assistant (Safe External Tool)",
+        "width": 1360,
+        "height": 840,
+        "resizable": true
+      }
+    ]
+  }
+}
