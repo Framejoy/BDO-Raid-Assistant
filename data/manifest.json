@@ -1,0 +1,21 @@
+﻿{
+  "app_version": "0.1.0",
+  "community_repo": "https://github.com",
+  "guild_branch": "main",
+  "servers": {
+    "RU": {
+      "name": "Русскоязычный регион (RU)",
+      "notices_url": "https://www.ru.playblackdesert.com/News/Notice",
+      "updates_url": "https://www.ru.playblackdesert.com/News/Notice?boardType=2"
+    },
+    "EU": {
+      "name": "Europe (EU)",
+      "notices_url": "https://playblackdesert.com"
+    }
+  },
+  "data_sources": [
+    { "name": "Garmoth Main", "url": "https://garmoth.com" },
+    { "name": "Garmoth Characters", "url": "https://garmoth.com/characters" },
+    { "name": "Official RU Updates", "url": "https://www.ru.playblackdesert.com/News/Notice?boardType=2" }
+  ]
+}
