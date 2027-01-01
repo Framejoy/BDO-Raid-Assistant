@@ -15,10 +15,13 @@ jobs:
         include:
           - platform: windows-latest
             args: ""
+            targets: '["nsis"]'
           - platform: macos-latest
             args: "--target universal-apple-darwin"
+            targets: '"all"'
           - platform: ubuntu-22.04
             args: ""
+            targets: '"all"'
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -40,6 +43,7 @@ jobs:
           $confPath = "src-tauri/tauri.conf.json"
           if (Test-Path $confPath) {
             $conf = Get-Content $confPath -Raw | ConvertFrom-Json
+            $conf.tauri.bundle.targets = (${{ matrix.targets }} | ConvertFrom-Json)
             $conf.tauri.bundle.resources = @("../data/**/*")
             $conf.tauri.bundle | Add-Member -NotePropertyName "icon" -NotePropertyValue @("icons/icon.ico", "icons/icon.icns", "icons/icon.png") -Force
             $json = $conf | ConvertTo-Json -Depth 10
