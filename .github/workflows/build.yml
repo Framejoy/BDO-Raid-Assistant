@@ -12,22 +12,47 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Fix UTF-8 BOM & Tauri Resource Paths
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Include *.json,*.ts,*.tsx,*.html,*.toml,*.rs | ForEach-Object {
+            $text = [System.IO.File]::ReadAllText($_.FullName)
+            [System.IO.File]::WriteAllText($_.FullName, $text, (New-Object System.Text.UTF8Encoding($false)))
+          }
+          $confPath = "src-tauri/tauri.conf.json"
+          if (Test-Path $confPath) {
+            $conf = Get-Content $confPath -Raw
+            $conf = $conf -replace '\.\./data/\*', '../data/**/*'
+            [System.IO.File]::WriteAllText((Resolve-Path $confPath), $conf, (New-Object System.Text.UTF8Encoding($false)))
+          }
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
       - name: Install frontend dependencies
         run: npm install
+
       - name: Create Valid App Icon
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
           Add-Type -AssemblyName System.Drawing
           $bmp = New-Object System.Drawing.Bitmap(512, 512)
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.Clear([System.Drawing.Color]::FromArgb(255, 245, 158, 11))
           $bmp.Save("src-tauri/icons/icon.png", [System.Drawing.Imaging.ImageFormat]::Png)
+
       - name: Generate Tauri Icons
         run: npx tauri icon src-tauri/icons/icon.png
+
       - name: Build Tauri App & NSIS Installer
         uses: tauri-apps/tauri-action@v0
         env:
